@@ -20,6 +20,4 @@ public interface IEverFurnaceBlockEntity {
     public void everFurnace_1_20_1$setPendingNotification(int count);
     public long everFurnace_1_20_1$getLastNotificationTime();
     public void everFurnace_1_20_1$setLastNotificationTime(long gameTime);
-    public float everFurnace_1_20_1$getPendingXp();
-    public void everFurnace_1_20_1$setPendingXp(float xp);
 }

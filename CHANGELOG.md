@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [3.3.1] - 2026-12-14
+
+### 🛠️ Fixed
+
+- Items cooked while you were away no longer pay their XP twice. The furnace gave
+  it when you opened it, and Minecraft gave it again when you took the items
+  out. Now you get it once, when you take the items out, as with normal cooking.
+
+---
+
 ## [3.3.0] - 2026-09-25
 
 ### 📄 Changed
