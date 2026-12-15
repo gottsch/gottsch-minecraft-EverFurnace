@@ -39,17 +39,14 @@ import java.util.Map;
 public class FurnaceEventHandler {
 
     // -------------------------------------------------------------------------
-    // Feature B + F — deliver notification and award XP when a furnace is opened
+    // Feature B — deliver notification when a furnace is opened
     // -------------------------------------------------------------------------
 
     /**
-     * Fires whenever a player opens any container. When it is a furnace:
-     * <ul>
-     *   <li>If pending notification count is non-zero, sends a chat message
-     *       and clears it (Feature B).</li>
-     *   <li>If pending XP is non-zero, awards the integer portion as experience
-     *       and writes the fractional remainder back (Feature F).</li>
-     * </ul>
+     * Fires whenever a player opens any container. When it is a furnace with a pending
+     * notification count, sends a chat message and clears it.
+     *
+     * <p>XP needs nothing here: vanilla pays it when the output is taken.
      */
     @SubscribeEvent
     public static void onContainerOpen(PlayerContainerEvent.Open event) {
@@ -59,22 +56,12 @@ public class FurnaceEventHandler {
         if (!(event.getContainer() instanceof AbstractFurnaceMenu furnaceMenu)) return;
         if (!(furnaceMenu.container instanceof AbstractFurnaceBlockEntity furnace)) return;
 
-        boolean dirty = false;
+        if (!EverFurnaceConfig.COMMON.notifyPlayerOnCatchup.get()) return;
 
-        // ── Feature B — chat notification ────────────────────────────────────
-        if (EverFurnaceConfig.COMMON.notifyPlayerOnCatchup.get()) {
-            int count = consumePendingNotification(furnace);
-            if (count > 0) {
-                sendNotification(player,
-                        blockDisplayName(player.level(), furnace.getBlockPos()), count);
-                dirty = true;
-            }
-        }
-
-        // ── Feature F — XP award ─────────────────────────────────────────────
-        dirty |= awardPendingXp(player, furnace);
-
-        if (dirty) {
+        int count = consumePendingNotification(furnace);
+        if (count > 0) {
+            sendNotification(player,
+                    blockDisplayName(player.level(), furnace.getBlockPos()), count);
             furnace.setChanged();
         }
     }
@@ -87,11 +74,6 @@ public class FurnaceEventHandler {
      * Fires when a player completes login. Scans all furnace block entities in
      * currently ticking chunks and aggregates any pending catch-up notifications
      * into a single summary message.
-     *
-     * <p>XP is intentionally <em>not</em> awarded here — the player hasn't
-     * interacted with the furnace yet, so awarding XP on login would feel
-     * disconnected. XP delivery remains gated on furnace open via
-     * {@link #onContainerOpen}.
      *
      * <p>After delivery the pending notification counts are cleared, so
      * {@link #onContainerOpen} will not double-deliver the same message.
@@ -157,33 +139,6 @@ public class FurnaceEventHandler {
         if (count <= 0) return 0;
         mixin.everFurnace_1_20_1$setPendingNotification(0);
         return count;
-    }
-
-    /**
-     * Awards any pending catch-up XP to the player.
-     *
-     * <p>The integer portion of {@code pendingXp} is awarded via
-     * {@link Player#giveExperiencePoints}. The fractional remainder is written
-     * back so it accumulates correctly across multiple cook cycles with
-     * per-item XP values that are not whole numbers (e.g. iron ore = 0.7 XP).
-     *
-     * @return {@code true} if the field was modified and the block entity
-     *         should be marked dirty.
-     */
-    private static boolean awardPendingXp(Player player, AbstractFurnaceBlockEntity furnace) {
-        IEverFurnaceBlockEntity mixin = (IEverFurnaceBlockEntity) (Object) furnace;
-        float pending = mixin.everFurnace_1_20_1$getPendingXp();
-        if (pending <= 0f) return false;
-
-        int   toAward   = (int) pending;
-        float remainder = pending - toAward;
-
-        if (toAward > 0) {
-            player.giveExperiencePoints(toAward);
-        }
-
-        mixin.everFurnace_1_20_1$setPendingXp(remainder);
-        return true;
     }
 
     /**

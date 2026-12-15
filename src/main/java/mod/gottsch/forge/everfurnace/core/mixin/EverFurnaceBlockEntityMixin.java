@@ -39,7 +39,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  *       {@link mod.gottsch.forge.everfurnace.api.CookingCatchupHandler}.</li>
  * </ol>
  *
- * <p>All catch-up logic (fuel math, cook math, XP, notifications, particles,
+ * <p>All catch-up logic (fuel math, cook math, notifications, particles,
  * dirty-marking) lives in
  * {@link mod.gottsch.forge.everfurnace.core.catchup.FurnaceCatchupHandler}.
  *
@@ -56,7 +56,6 @@ public abstract class EverFurnaceBlockEntityMixin extends BaseContainerBlockEnti
     @Unique private static final String LAST_GAME_TIME_TAG          = "everfurnace_lastGameTime";
     @Unique private static final String PENDING_NOTIFICATION_TAG    = "everfurnace_pendingNotification";
     @Unique private static final String LAST_NOTIFICATION_TIME_TAG  = "everfurnace_lastNotificationTime";
-    @Unique private static final String PENDING_XP_TAG              = "everfurnace_pendingXp";
     @Unique private static final int    CURRENT_NBT_VERSION         = 1;
     @Unique private static final String NBT_VERSION_TAG             = "everfurnace_version";
 
@@ -72,9 +71,6 @@ public abstract class EverFurnaceBlockEntityMixin extends BaseContainerBlockEnti
 
     /** Game-time of the last notification arm; {@code 0} means never armed. */
     @Unique private long  everFurnace_1_20_1$lastNotificationTime;
-
-    /** XP owed to the next player who opens this furnace. */
-    @Unique private float everFurnace_1_20_1$pendingXp;
 
     // -------------------------------------------------------------------------
     // Required mixin constructor
@@ -94,7 +90,6 @@ public abstract class EverFurnaceBlockEntityMixin extends BaseContainerBlockEnti
         tag.putLong (LAST_GAME_TIME_TAG,         this.everFurnace_1_20_1$lastGameTime);
         tag.putInt  (PENDING_NOTIFICATION_TAG,   this.everFurnace_1_20_1$pendingNotification);
         tag.putLong (LAST_NOTIFICATION_TIME_TAG, this.everFurnace_1_20_1$lastNotificationTime);
-        tag.putFloat(PENDING_XP_TAG,             this.everFurnace_1_20_1$pendingXp);
     }
 
     @Inject(method = "load", at = @At("TAIL"))
@@ -102,7 +97,6 @@ public abstract class EverFurnaceBlockEntityMixin extends BaseContainerBlockEnti
         this.everFurnace_1_20_1$lastGameTime         = tag.getLong (LAST_GAME_TIME_TAG);
         this.everFurnace_1_20_1$pendingNotification  = tag.getInt  (PENDING_NOTIFICATION_TAG);
         this.everFurnace_1_20_1$lastNotificationTime = tag.getLong (LAST_NOTIFICATION_TIME_TAG);
-        this.everFurnace_1_20_1$pendingXp            = tag.getFloat(PENDING_XP_TAG);
     }
 
     // -------------------------------------------------------------------------
@@ -180,15 +174,5 @@ public abstract class EverFurnaceBlockEntityMixin extends BaseContainerBlockEnti
     @Unique
     public void everFurnace_1_20_1$setLastNotificationTime(long gameTime) {
         this.everFurnace_1_20_1$lastNotificationTime = gameTime;
-    }
-
-    @Unique
-    public float everFurnace_1_20_1$getPendingXp() {
-        return this.everFurnace_1_20_1$pendingXp;
-    }
-
-    @Unique
-    public void everFurnace_1_20_1$setPendingXp(float xp) {
-        this.everFurnace_1_20_1$pendingXp = xp;
     }
 }

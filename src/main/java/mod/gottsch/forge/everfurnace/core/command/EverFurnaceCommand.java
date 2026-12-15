@@ -192,9 +192,6 @@ public class EverFurnaceCommand {
                 "  lastNotificationTime : " + mixin.everFurnace_1_20_1$getLastNotificationTime())
                 .withStyle(ChatFormatting.WHITE), false);
         source.sendSuccess(() -> Component.literal(
-                "  pendingXp            : " + String.format("%.2f", mixin.everFurnace_1_20_1$getPendingXp()))
-                .withStyle(ChatFormatting.WHITE), false);
-        source.sendSuccess(() -> Component.literal(
                 "  catch-up next tick?  : " + (wouldTrigger ? "YES" : "no")
                 + "  (need delta>=" + threshold + ")")
                 .withStyle(wouldTrigger ? ChatFormatting.GREEN : ChatFormatting.GRAY), false);
